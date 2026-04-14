@@ -1,0 +1,14 @@
+.DS_Store
+.lake/
+build/
+lake-packages/
+*.aux
+*.fdb_latexmk
+*.fls
+*.ilean
+*.log
+*.olean
+*.out
+*.synctex.gz
+*.toc
+*.trace

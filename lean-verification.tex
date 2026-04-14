@@ -1,0 +1,166 @@
+\documentclass[11pt]{article}
+
+\usepackage{iftex}
+\usepackage[margin=1in]{geometry}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+  \setmainfont{Times New Roman}
+  \setmonofont{STIXGeneral}
+\fi
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyvrb}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue,
+  pdftitle={Lean Verification of Intuitionistic Do-Calculus},
+  pdfauthor={Sridhar Mahadevan}
+}
+
+\DefineVerbatimEnvironment{LeanVerbatim}{Verbatim}{
+  fontsize=\small,
+  numbers=left,
+  numbersep=8pt,
+  frame=single,
+  commandchars=\\\{\}
+}
+
+\title{Lean Verification Supplement for\\Intuitionistic j-Do-Calculus in Topos Causal Models}
+\author{Sridhar Mahadevan}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This supplement documents the Lean 4 verification that accompanies
+\emph{Intuitionistic j-Do-Calculus in Topos Causal Models}. The formalization
+verifies the core theorem schema used in
+the manuscript: the Grothendieck--Lawvere--Tierney bridge, the semantics of
+\(j\)-stable and \(j\)-closed truth, the three \(j\)-do-calculus rules, and
+their classical specialization under the identity topology.
+\end{abstract}
+
+\section{Verified Scope}
+
+The Lean package lives in the repository folder:
+\begin{center}
+\texttt{IntuitionisticDoCalculus/}
+\end{center}
+
+Its role is to verify the main proof-theoretic results used by the paper's
+internal-logic presentation of \(j\)-do-calculus. The current package verifies:
+
+\begin{itemize}
+\item the presheaf subobject classifier as the sieve-valued presheaf;
+\item Lawvere--Tierney topologies as closure operators on a Heyting algebra;
+\item \(j\)-stable truth and \(j\)-closed formulas;
+\item the induced closure operator on sieves from a Grothendieck topology;
+\item the three rules \(J1\), \(J2\), and \(J3\);
+\item manuscript-aligned theorem aliases for Rules 1--3;
+\item finite-support probabilistic kernels and intervention policies via `PMF`;
+\item probabilistic forms of Rules 1--3 as equalities of stochastic kernels;
+\item Radon--Nikodym density recovery for absolutely continuous interventional laws;
+\item RN-reweighted nonnegative expectations for external measurable-space semantics;
+\item the Boolean/classical specialization via the identity topology.
+\end{itemize}
+
+\section{Paper-to-Lean Map}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Paper claim & Lean theorem / definition \\
+\midrule
+Presheaf subobject classifier & \texttt{subobjectClassifierPresheaf} \\
+\(j\)-stable truth & \texttt{JStable} \\
+\(j\)-closed formulas & \texttt{JClosed} \\
+Grothendieck \(\Rightarrow\) Lawvere--Tierney & \texttt{grothendieckToLawvereTierney} \\
+Rule 1 & \texttt{J1}, \texttt{rule1\_insertionDeletionObservations} \\
+Rule 2 & \texttt{J2}, \texttt{rule2\_actionObservationExchange} \\
+Rule 3 & \texttt{J3}, \texttt{rule3\_insertionDeletionActions} \\
+Probabilistic intervention operator & \texttt{doIntervention} \\
+Probabilistic observation operator & \texttt{observeValue} \\
+Probabilistic conditional independence & \texttt{CondIndepGiven} \\
+Probabilistic Rule 1 & \texttt{rule1\_probabilistic} \\
+Probabilistic Rule 2 & \texttt{rule2\_probabilistic} \\
+Probabilistic Rule 3 & \texttt{rule3\_probabilistic} \\
+Differential causal density & \texttt{differentialCausalDensity} \\
+RN recovery of interventional law & \texttt{interventionalLaw\_eq\_withDensity} \\
+Reweighted interventional expectation & \texttt{interventionalExpectation\_eq\_lintegral\_density} \\
+Classical specialization & \texttt{identityLawvereTierney}, \texttt{J1\_identity}, \texttt{J2\_identity}, \texttt{J3\_identity} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Core Lean Code}
+
+\subsection{Sites and the Presheaf Subobject Classifier}
+
+\VerbatimInput[firstline=18,lastline=50]{IntuitionisticDoCalculus/Sites.lean}
+
+\subsection{Lawvere--Tierney Topologies and the Grothendieck Bridge}
+
+\VerbatimInput[firstline=15,lastline=114]{IntuitionisticDoCalculus/LawvereTierney.lean}
+
+\subsection{The Three \(j\)-Do Rules}
+
+\VerbatimInput[firstline=12,lastline=76]{IntuitionisticDoCalculus/JDoCalculus.lean}
+
+\subsection{Finite-Support Probabilistic Semantics}
+
+\VerbatimInput[firstline=16,lastline=120]{IntuitionisticDoCalculus/Probabilistic.lean}
+
+\subsection{RN+Kan Bridge for Absolutely Continuous Interventions}
+
+\begin{verbatim}
+noncomputable def differentialCausalDensity
+    (P_obs P_do : Measure alpha) : alpha -> ENNReal :=
+  P_do.rnDeriv P_obs
+
+theorem interventionalLaw_eq_withDensity
+    (P_obs P_do : Measure alpha) (hac : P_do << P_obs) :
+    P_obs.withDensity (differentialCausalDensity P_obs P_do) = P_do
+\end{verbatim}
+
+\section{Build Reproduction}
+
+The Lean verification is built with:
+
+\begin{verbatim}
+cd IntuitionisticDoCalculusProofs
+lake build IntuitionisticDoCalculus
+\end{verbatim}
+
+The PDF supplement itself is built with:
+
+\begin{verbatim}
+cd IntuitionisticDoCalculusProofs
+lualatex -interaction=nonstopmode -halt-on-error lean-verification.tex
+lualatex -interaction=nonstopmode -halt-on-error lean-verification.tex
+\end{verbatim}
+
+\section{Interpretation}
+
+The current formalization now covers two layers. First, it verifies the
+internal-logic results of the manuscript in the Heyting/Lawvere--Tierney
+semantics. Second, it verifies a finite-support probabilistic semantics of
+conditional kernels and intervention policies using `PMF`, proving probabilistic
+forms of Rules 1--3 as equalities of stochastic kernels. It also verifies the
+external RN+Kan bridge showing that absolutely continuous interventional laws
+are recovered by RN density reweighting, together with the corresponding
+reweighted expectation identity. This makes the
+verification compact, transparent, and easy to ship with the paper and its
+public repository while moving materially closer to the paper's full stochastic
+reading.
+
+\end{document}
